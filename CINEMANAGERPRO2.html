@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang = "it" class = "dark">
+<head>
+    <meta charset = "UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineManager Pro — The Space Cinema Beinasco POS</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Libreria QR Code ISO/IEC 18004 reale con doppio CDN fallback -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script>
+    if (typeof window.qrcode === "undefined") {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"><\/script>');
+    }
+    if (window.tailwind) {
+      window.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace']
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style id="thespace-beinasco-theme">
+    /* =========================================================================
+       SFONDO ARCHITETTURALE ISPIRATO A THE SPACE CINEMA BEINASCO (LE FORNACI)
+       ========================================================================= */
+    body.thespace-bg {
+      background-color: #040711;
+      background-image:
+        radial-gradient(ellipse 75% 42% at 50% -8%, rgba(0, 163, 224, 0.28) 0%, rgba(14, 116, 144, 0.08) 45%, transparent 75%),
+        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+        radial-gradient(ellipse 90% 50% at 50% 105%, rgba(2, 132, 199, 0.20) 0%, transparent 70%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.014) 0px,
+          rgba(255, 255, 255, 0.014) 1px,
+          transparent 1px,
+          transparent 48px
+        ),
+        linear-gradient(180deg, #060b19 0%, #040711 55%, #071024 100%);
+      background-attachment: fixed;
+    }
+
+    .space-panel {
+      background: linear-gradient(180deg, rgba(11, 18, 36, 0.88) 0%, rgba(7, 12, 26, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .thespace-screen {
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.25) 0%, rgba(224, 242, 254, 0.95) 50%, rgba(2, 132, 199, 0.25) 100%);
+      box-shadow: 0 10px 32px rgba(56, 189, 248, 0.45), 0 0 14px rgba(255, 255, 255, 0.35);
+    }
+
+    .poltrona-btn {
+      position: relative;
+      transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .poltrona-btn::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      left: 22%;
+      right: 22%;
+      height: 2.5px;
+      border-radius: 9999px;
+      background: currentColor;
+      opacity: 0.45;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+      }
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #040711; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0284c7; }
+  </style>
+</head>
+<body class="thespace-bg text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500 selection:text-slate-950">
+
+  <!-- HEADER POS — STILE THE SPACE CINEMA BEINASCO -->
+  <header class="bg-[#060c1d]/90 border-b border-sky-500/20 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 backdrop-blur-md shadow-lg shadow-black/40">
+    <div class="flex items-center gap-3.5">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-900 flex items-center justify-center font-black text-white shadow-lg shadow-sky-500/25 border border-sky-300/30 shrink-0">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M8 12h8M12 8v8" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="font-black text-base sm:text-lg tracking-tight text-white">
+            CineManager <span class="text-sky-400">Pro</span>
+          </h1>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
+            THE SPACE • BEINASCO (LE FORNACI)
+          </span>
+        </div>
+        <p class="text-xs text-slate-400">
+          Multiplex 9 Sale • Cassa #01 • <span id="live-clock" class="font-mono text-sky-300 font-semibold">--:--:--</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="ui.apriModaleVerifica()"
+        class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+        <span>🔍 Verifica QR (F2)</span>
+      </button>
+
+      <button type="button" onclick="ui.apriModaleRimborso()"
+        class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500/25 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+        <span>↩ Rimborso / Libera Posto (F4)</span>
+      </button>
+
+      <button type="button" onclick="ui.apriModaleReportZ()"
+        class="px-3 py-2 rounded-xl bg-slate-900/90 border border-sky-500/25 text-slate-200 hover:bg-slate-800 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+        <span>📊 Report Z (F8)</span>
+      </button>
+
+      <button type="button" onclick="ui.scaricaSorgenteHtml()"
+        class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md shadow-sky-500/20 transition cursor-pointer">
+        ⬇ Scarica HTML
+      </button>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICHE -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- LAYOUT PRINCIPALE A 3 COLONNE -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-5 max-w-[1640px] w-full mx-auto">
+
+    <!-- COLONNA 1: CARTELLONE SPETTACOLI -->
+    <section class="lg:col-span-3 space-panel rounded-2xl p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-sky-500/15 pb-3 gap-2">
+        <div>
+          <h2 class="font-extrabold text-xs uppercase tracking-wider text-sky-300">Programmazione Oggi</h2>
+          <p class="text-[11px] text-slate-400">The Space Beinasco • Cartellone</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="ui.ripristinaDemoBeinasco()" title="Ripristina la programmazione demo The Space Beinasco"
+            class="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-sky-300 hover:border-sky-500/40 text-xs font-semibold cursor-pointer">
+            Demo
+          </button>
+          <button type="button" onclick="ui.svuotaCartellone()" title="Elimina tutti gli spettacoli dal cartellone"
+            class="px-2 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 hover:bg-rose-500/20 text-xs font-semibold cursor-pointer">
+            Svuota
+          </button>
+          <button type="button" onclick="ui.apriModaleNuovoSpettacolo()"
+            class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+            + Film
+          </button>
+        </div>
+      </div>
+
+      <div id="lista-spettacoli" class="space-y-2.5 overflow-y-auto max-h-[72vh] pr-1"></div>
+    </section>
+
+    <!-- COLONNA 2: PIANTA SALA & KPI LIVE -->
+    <section class="lg:col-span-6 space-panel rounded-2xl p-4 flex flex-col gap-4">
+      <!-- KPI LIVE -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-[#050a18]/90 border border-sky-500/15 rounded-xl p-3">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Disponibili</span>
+          <span id="kpi-liberi" class="text-xl font-black text-emerald-400">80</span>
+        </div>
+        <div class="bg-[#050a18]/90 border border-sky-500/15 rounded-xl p-3">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 block">In Lock POS</span>
+          <span id="kpi-lock" class="text-xl font-black text-amber-400">0</span>
+        </div>
+        <div class="bg-[#050a18]/90 border border-sky-500/15 rounded-xl p-3">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Venduti / Occ.</span>
+          <span id="kpi-venduti" class="text-xl font-black text-sky-400">0 (0%)</span>
+        </div>
+        <div class="bg-[#050a18]/90 border border-sky-500/15 rounded-xl p-3">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 block">Incasso Show</span>
+          <span id="kpi-incasso" class="text-xl font-black text-white">€ 0,00</span>
+        </div>
+      </div>
+
+      <!-- INTESTAZIONE SALA + AZIONI RAPIDE POSTI -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-[#050a18]/85 border border-sky-500/20 rounded-xl px-3.5 py-2.5">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <img id="sala-locandina" src="" alt="Locandina film"
+            class="w-11 h-16 rounded-lg object-cover border border-sky-500/30 bg-slate-900 shrink-0 shadow" />
+          <div class="min-w-0 flex-1">
+            <h3 id="sala-titolo" class="font-bold text-sm sm:text-base text-white leading-snug break-words line-clamp-2">--</h3>
+            <p id="sala-sottotitolo" class="text-xs text-sky-300/80 truncate mt-0.5">--</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="posController.sbloccaTuttiLock()"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-sky-500/25 text-xs font-semibold text-slate-200 cursor-pointer">
+            🔓 Libera Lock POS
+          </button>
+        </div>
+      </div>
+
+      <!-- SCHERMO CINEMA THE SPACE -->
+      <div class="pt-1 pb-2">
+        <div class="thespace-screen w-4/5 mx-auto h-2.5 rounded-t-full"></div>
+        <p class="text-center text-[10px] font-bold uppercase tracking-[0.38em] text-sky-300/70 mt-1.5">Schermo Sala • Proiezione Laser 4K</p>
+      </div>
+
+      <!-- GRIGLIA POLTRONE 8x10 -->
+      <div class="overflow-x-auto pb-2">
+        <div id="griglia-posti" class="min-w-[530px] flex flex-col gap-2 items-center"></div>
+      </div>
+
+      <!-- LEGENDA STATI -->
+      <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400 border-t border-sky-500/15 pt-3">
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-800 border border-sky-500/40 inline-block"></span> Poltrona Libera</span>
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-500 inline-block"></span> In Lock POS (5 min)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-600 inline-block"></span> Venduta (clic per rimborso)</span>
+      </div>
+    </section>
+
+    <!-- COLONNA 3: TERMINALE CASSA & CARRELLO -->
+    <section class="lg:col-span-3 space-panel rounded-2xl p-4 flex flex-col justify-between gap-4">
+      <div class="space-y-3">
+        <div class="flex items-center justify-between border-b border-sky-500/15 pb-3">
+          <div>
+            <h2 class="font-extrabold text-xs uppercase tracking-wider text-sky-300">Terminale Cassa</h2>
+            <p class="text-[11px] text-slate-400">Tariffe: <span class="text-slate-200 font-semibold">Intero € 9,50</span> • <span class="text-slate-200 font-semibold">Ridotto € 7,00</span></p>
+          </div>
+          <span id="timer-lock-badge" class="hidden font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            Lock 05:00
+          </span>
+        </div>
+
+        <div id="carrello-lista" class="space-y-2 max-h-[38vh] overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="border-t border-sky-500/15 pt-3 space-y-3">
+        <div>
+          <label for="input-intestatario" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            Intestatario Biglietto
+          </label>
+          <input id="input-intestatario" type="text" maxlength="42" placeholder="Es. Marco Rossi (opzionale: Spettatore)"
+            oninput="posController.setIntestatarioCorrente(this.value)"
+            class="w-full rounded-lg bg-[#050a18] border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white placeholder:text-slate-600 focus:border-sky-400 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Metodo di Pagamento</label>
+          <div class="grid grid-cols-3 gap-1.5" id="metodi-pagamento">
+            <button type="button" data-metodo="POS / Carta" onclick="ui.selezionaMetodo(this)"
+              class="metodo-btn py-2 px-2 rounded-lg text-xs font-bold border border-sky-400 bg-sky-500/25 text-white cursor-pointer">
+              💳 Carta
+            </button>
+            <button type="button" data-metodo="Contanti" onclick="ui.selezionaMetodo(this)"
+              class="metodo-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-[#050a18] text-slate-400 hover:text-white cursor-pointer">
+              💵 Contanti
+            </button>
+            <button type="button" data-metodo="Abbonamento" onclick="ui.selezionaMetodo(this)"
+              class="metodo-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-[#050a18] text-slate-400 hover:text-white cursor-pointer">
+              🎟️ SpacePass
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-[#050a18] border border-sky-500/20 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-sm text-slate-400 font-medium">Totale da Incassare</span>
+          <span id="carrello-totale" class="text-2xl font-black text-emerald-400">€ 0,00</span>
+        </div>
+
+        <button type="button" id="btn-emetti" onclick="ui.confermaVendita()" disabled
+          class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800/80 disabled:text-slate-500 disabled:cursor-not-allowed font-extrabold text-sm text-slate-950 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+          Emetti Biglietti &amp; Genera QR
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALE BIGLIETTI EMESSI + QR REALI ==================== -->
+  <div id="modal-biglietti" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#081024] border border-sky-500/30 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+        <div>
+          <h3 class="font-bold text-lg text-emerald-400">Titoli di Accesso Emessi — The Space Beinasco</h3>
+          <p class="text-xs text-slate-400">QR Code standard ISO/IEC 18004 scannerizzabile da smartphone</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="ui.scaricaTuttiPng()"
+            class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-xs font-extrabold text-slate-950 cursor-pointer">
+            ⬇ Scarica Tutti (PNG HD)
+          </button>
+          <button type="button" onclick="window.print()"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">
+            🖨️ Stampa
+          </button>
+          <button type="button" onclick="ui.chiudiModale('modal-biglietti')" class="text-slate-400 hover:text-white text-2xl leading-none px-1 cursor-pointer">&times;</button>
+        </div>
+      </div>
+      <div id="print-area" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE RIMBORSO & LIBERAZIONE POSTO ==================== -->
+  <div id="modal-rimborso" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#081024] border border-sky-500/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="text-lg font-bold text-amber-400">Rimborso Titolo &amp; Liberazione Posto</h3>
+        <button type="button" onclick="ui.chiudiModale('modal-rimborso')" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="form-rimborso" onsubmit="ui.gestisciRimborso(event)" class="space-y-4">
+        <div>
+          <label for="rimborso-seriale" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            Seriale Biglietto
+          </label>
+          <input id="rimborso-seriale" type="text" required placeholder="TCK-2026-00001"
+            class="w-full rounded-lg bg-[#050a18] border border-slate-700 px-3 py-2 text-sm text-white uppercase font-mono focus:border-amber-400 focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="rimborso-causale" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            Causale Obbligatoria dello Storno
+          </label>
+          <select onchange="if(this.value) document.getElementById('rimborso-causale').value = this.value"
+            class="w-full rounded-lg bg-[#050a18] border border-slate-700 px-3 py-2 text-sm text-slate-300 mb-2">
+            <option value="">-- Seleziona causale rapida --</option>
+            <option value="Rinuncia cliente prima dello spettacolo">Rinuncia cliente prima dello spettacolo</option>
+            <option value="Errore selezione posto/orario in cassa">Errore selezione posto/orario in cassa</option>
+            <option value="Cambio spettacolo richiesto dal cliente">Cambio spettacolo richiesto dal cliente</option>
+            <option value="Annullamento proiezione">Annullamento proiezione</option>
+          </select>
+          <input id="rimborso-causale" type="text" required placeholder="Descrivi il motivo del rimborso..."
+            class="w-full rounded-lg bg-[#050a18] border border-slate-700 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+
+        <div id="rimborso-feedback" class="hidden rounded-lg p-3 text-sm font-medium"></div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="ui.chiudiModale('modal-rimborso')"
+            class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-medium cursor-pointer">
+            Annulla
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer">
+            Conferma Rimborso e Libera Posto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE VERIFICA QR AI VARCHI ==================== -->
+  <div id="modal-verifica" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#081024] border border-sky-500/30 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <h3 class="text-lg font-bold text-emerald-400">Controllo Accessi &amp; Verifica QR</h3>
+        <button type="button" onclick="ui.chiudiModale('modal-verifica')" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="ui.gestisciVerificaQR(event)" class="space-y-4">
+        <div>
+          <label for="verifica-codice" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
+            Seriale o Payload QR Letto dallo Scanner
+          </label>
+          <input id="verifica-codice" type="text" required placeholder="TCK-2026-00001 oppure testo QR"
+            class="w-full rounded-lg bg-[#050a18] border border-slate-700 px-3 py-2 text-sm text-white font-mono focus:border-emerald-400 focus:outline-none" />
+        </div>
+        <div id="verifica-feedback" class="hidden rounded-lg p-3 text-sm font-medium"></div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="ui.chiudiModale('modal-verifica')" class="px-4 py-2 rounded-lg bg-slate-800 text-sm cursor-pointer">Chiudi</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm cursor-pointer">Valida Ingresso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE REPORT Z & CHIUSURA FISCALE ==================== -->
+  <div id="modal-reportz" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#081024] border border-sky-500/30 rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-sky-400">Report Z — Chiusura Turno Cassa</h3>
+          <p class="text-xs text-slate-400">The Space Cinema Beinasco • Riepilogo contabile e storni</p>
+        </div>
+        <button type="button" onclick="ui.chiudiModale('modal-reportz')" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div id="reportz-contenuto" class="space-y-4 overflow-y-auto pr-1"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+        <div class="flex gap-2">
+          <button type="button" onclick="posController.esportaCSV()"
+            class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">
+            ⬇ Esporta CSV
+          </button>
+          <button type="button" onclick="posController.esportaJSON()"
+            class="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer">
+            ⬇ Esporta JSON
+          </button>
+        </div>
+        <button type="button" onclick="ui.chiudiModale('modal-reportz')"
+          class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold cursor-pointer">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE NUOVO SPETTACOLO / ORARI PERSONALIZZATI ==================== -->
+  <div id="modal-spettacolo" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-[#081024] border border-sky-500/30 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div>
+          <h3 id="modal-spettacolo-titolo" class="text-lg font-bold text-sky-400">Aggiungi Film in Cartellone</h3>
+          <p class="text-[11px] text-slate-400">Tariffe stabilite multisala: Intero € 9,50 • Ridotto € 7,00</p>
+        </div>
+        <button type="button" onclick="ui.chiudiModale('modal-spettacolo')" class="text-slate-400 hover:text-white text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="ui.gestisciNuovoSpettacolo(event)" class="space-y-3.5">
+        <input type="hidden" id="replica-spettacolo-id" value="" />
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Titolo Film</label>
+          <input id="new-titolo" type="text" required placeholder="Es. Dune: Parte Due — Laser 4K"
+            oninput="ui.aggiornaAnteprimaLocandina()"
+            class="w-full rounded-lg bg-[#050a18] border border-slate-700 px-3 py-2 text-sm text-white focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Sala Proiezione</label>
+            <select id="new-sala" onchange="ui.aggiornaFasceOccupateSala()" class="w-full rounded-lg bg-[#050a18] border border-slate-700 px-3 py-2 text-sm text-white">
+              <option value="Sala 1 - Laser 4K">Sala 1 - Laser 4K</option>
+              <option value="Sala 2 - Dolby Atmos">Sala 2 - Dolby Atmos</option>
+              <option value="Sala 3 - VIP Lounge">Sala 3 - VIP Lounge</option>
+              <option value="Sala 4 - Maxi Schermo">Sala 4 - Maxi Schermo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Durata (minuti)</label>
+            <input id="new-durata" type="number" min="60" max="260" required value="135"
+              class="w-full rounded-lg bg-[#050a18] border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <!-- RIEPILOGO FASCE GIÀ OCCUPATE NELLA SALA SCELTA -->
+        <div id="fasce-occupate-box" class="rounded-lg bg-[#050a18] border border-slate-800 px-3 py-2 text-[11px] text-slate-400"></div>
+
+        <!-- SEZIONE ORARI PERSONALIZZATI E RAPIDI -->
+        <div class="bg-[#050a18] border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="new-orario-custom" class="block text-xs font-semibold uppercase tracking-wider text-emerald-300">
+              Orari Personalizzati
+            </label>
+            <span class="text-[11px] text-slate-400">Digita HH:MM (es. 16:40, 20:10, 00:15)</span>
+          </div>
+
+          <!-- Inserimento manuale libero + selettore orario -->
+          <div class="flex items-center gap-2">
+            <input id="new-orario-custom" type="text" inputmode="numeric" maxlength="5"
+              placeholder="Es. 16:40 oppure 1920"
+              oninput="ui.formattaInputOrario(this)"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); ui.aggiungiOrarioDaInput(); }"
+              class="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white font-mono placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none" />
+            <input id="new-orario-picker" type="time" aria-label="Scegli orario da orologio"
+              onchange="if(this.value){ document.getElementById('new-orario-custom').value = this.value; ui.aggiungiOrarioDaInput(); }"
+              class="w-11 h-9 rounded-lg bg-slate-900 border border-slate-700 px-2 text-xs text-slate-200 font-mono cursor-pointer" />
+            <button type="button" onclick="ui.aggiungiOrarioDaInput()"
+              class="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">
+              + Aggiungi
+            </button>
+          </div>
+
+          <!-- Suggerimenti rapidi opzionali -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span class="text-[10px] uppercase tracking-wider text-slate-500 mr-1">Rapidi:</span>
+            <button type="button" onclick="ui.aggiungiOrarioLista('15:30')" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-sky-500/20 border border-slate-800 hover:border-sky-400 text-[11px] font-mono text-slate-300 cursor-pointer">+ 15:30</button>
+            <button type="button" onclick="ui.aggiungiOrarioLista('18:30')" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-sky-500/20 border border-slate-800 hover:border-sky-400 text-[11px] font-mono text-slate-300 cursor-pointer">+ 18:30</button>
+            <button type="button" onclick="ui.aggiungiOrarioLista('21:15')" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-sky-500/20 border border-slate-800 hover:border-sky-400 text-[11px] font-mono text-slate-300 cursor-pointer">+ 21:15</button>
+            <button type="button" onclick="ui.aggiungiOrarioLista('23:45')" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-sky-500/20 border border-slate-800 hover:border-sky-400 text-[11px] font-mono text-slate-300 cursor-pointer">+ 23:45</button>
+          </div>
+
+          <div id="orari-selezionati-lista" class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-800/80"></div>
+        </div>
+
+        <!-- SEZIONE LOCANDINA FILM -->
+        <div id="sezione-locandina-form" class="bg-[#050a18] border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-sky-300">Locandina Film</label>
+            <button type="button" onclick="ui.resetLocandinaModale()" class="text-[11px] text-slate-400 hover:text-white underline cursor-pointer">
+              Usa locandina generata
+            </button>
+          </div>
+
+          <div class="flex gap-3 items-start">
+            <img id="preview-locandina" src="" alt="Anteprima locandina"
+              class="w-20 h-28 rounded-lg object-cover border border-slate-700 bg-slate-900 shrink-0 shadow" />
+            <div class="flex-1 space-y-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Carica immagine dal PC (ridimensionata auto)</label>
+                <input id="new-locandina-file" type="file" accept="image/*" onchange="ui.gestisciUploadLocandina(event)"
+                  class="w-full text-xs text-slate-300 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-500 file:text-slate-950 hover:file:bg-sky-400 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Oppure incolla URL immagine</label>
+                <input id="new-locandina-url" type="url" placeholder="https://esempio.it/poster.jpg"
+                  oninput="ui.aggiornaAnteprimaLocandina()"
+                  class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="spettacolo-feedback" class="hidden rounded-lg p-2.5 text-xs bg-rose-500/20 border border-rose-500/40 text-rose-300"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="ui.chiudiModale('modal-spettacolo')" class="px-4 py-2 rounded-lg bg-slate-800 text-sm cursor-pointer">Annulla</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm cursor-pointer">Salva in Cartellone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ARCHITETTURA ES6+ OOP ==================== -->
+  <script>
+    const LISTINO_FISSO = Object.freeze({
+      INTERO: 9.50,
+      RIDOTTO: 7.00
+    });
+
+    class PosterGenerator {
+      static creaSvgDataUrl(titolo, sottotitolo, tema = "space") {
+        const palettes = {
+          dune: { c1: "#92400e", c2: "#f59e0b", c3: "#060b19", accent: "#fde68a", shape: '<circle cx="150" cy="215" r="78" fill="#f59e0b" opacity="0.28"/><path d="M0 320 Q110 260 200 300 T300 285 L300 450 L0 450 Z" fill="#b45309" opacity="0.75"/><path d="M0 365 Q140 315 300 375 L300 450 L0 450 Z" fill="#060b19"/>' },
+          oppenheimer: { c1: "#7c2d12", c2: "#ea580c", c3: "#060b19", accent: "#fed7aa", shape: '<circle cx="150" cy="195" r="95" fill="#ea580c" opacity="0.25"/><circle cx="150" cy="195" r="54" fill="#f97316" opacity="0.45"/><line x1="150" y1="60" x2="150" y2="330" stroke="#fdba74" stroke-width="2" opacity="0.4"/><line x1="30" y1="195" x2="270" y2="195" stroke="#fdba74" stroke-width="2" opacity="0.4"/>' },
+          inside: { c1: "#4c1d95", c2: "#ec4899", c3: "#060b19", accent: "#fbcfe8", shape: '<circle cx="95" cy="175" r="46" fill="#facc15" opacity="0.65"/><circle cx="205" cy="165" r="42" fill="#38bdf8" opacity="0.65"/><circle cx="145" cy="245" r="44" fill="#ec4899" opacity="0.65"/><circle cx="195" cy="255" r="36" fill="#22c55e" opacity="0.65"/>' },
+          space: { c1: "#0c4a6e", c2: "#0284c7", c3: "#040711", accent: "#7dd3fc", shape: '<circle cx="150" cy="190" r="84" stroke="#38bdf8" stroke-width="3" fill="none" opacity="0.45"/><circle cx="150" cy="190" r="52" fill="#0ea5e9" opacity="0.24"/><polygon points="150,95 230,245 70,245" fill="#38bdf8" opacity="0.22"/>' }
+        };
+        const p = palettes[tema] || palettes.space;
+        const safeTitolo = (titolo || "NUOVO FILM").toUpperCase().slice(0, 40);
+        const safeSub = (sottotitolo || "THE SPACE BEINASCO").toUpperCase().slice(0, 26);
+
+        const words = safeTitolo.split(/\s+/);
+        let line1 = "";
+        let line2 = "";
+        for (const w of words) {
+          if ((line1 + " " + w).trim().length <= 16 && !line2) {
+            line1 = (line1 + " " + w).trim();
+          } else {
+            line2 = (line2 + " " + w).trim();
+          }
+        }
+        if (line2.length > 18) line2 = line2.slice(0, 17) + "…";
+        const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${p.c1}"/>
+              <stop offset="55%" stop-color="${p.c3}"/>
+              <stop offset="100%" stop-color="${p.c2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="300" height="450" fill="url(#bg)"/>
+          ${p.shape}
+          <rect x="16" y="16" width="268" height="418" rx="12" fill="none" stroke="${p.accent}" stroke-opacity="0.35" stroke-width="2"/>
+          <text x="150" y="54" text-anchor="middle" fill="${p.accent}" font-family="sans-serif" font-size="11" font-weight="700" letter-spacing="3">THE SPACE CINEMA</text>
+          ${
+            line2
+              ? `<text x="150" y="356" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="900" letter-spacing="1">${esc(line1)}</text>
+                 <text x="150" y="382" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="900" letter-spacing="1">${esc(line2)}</text>`
+              : `<text x="150" y="378" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="20" font-weight="900" letter-spacing="1">${esc(line1)}</text>`
+          }
+          <text x="150" y="410" text-anchor="middle" fill="${p.accent}" font-family="monospace" font-size="11" font-weight="700">${esc(safeSub)}</text>
+        </svg>`;
+
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      }
+    }
+
+    class CineManagerError extends Error {
+      constructor(codice, messaggio) {
+        super(messaggio);
+        this.name = "CineManagerError";
+        this.codice = codice;
+      }
+    }
+
+    class LocalStorageRepository {
+      constructor(storageKey = "cinemanager_thespace_beinasco_v1") {
+        this.storageKey = storageKey;
+      }
+      load() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+      save(data) {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(data));
+        } catch (e) {
+          console.warn("Persistenza non disponibile:", e);
+        }
+      }
+      clear() {
+        try {
+          localStorage.removeItem(this.storageKey);
+        } catch {}
+      }
+    }
+
+    class Posto {
+      constructor({ fila, numero, stato = "LIBERO", lockScadenza = null, bigliettoId = null }) {
+        this.fila = fila;
+        this.numero = Number(numero);
+        this.stato = stato;
+        this.lockScadenza = lockScadenza;
+        this.bigliettoId = bigliettoId;
+      }
+      get codice() {
+        return `${this.fila}${this.numero}`;
+      }
+      isLockScaduto(now = Date.now()) {
+        return this.stato === "LOCK" && this.lockScadenza && now > this.lockScadenza;
+      }
+    }
+
+    class Spettacolo {
+      constructor({ id, titolo, genere, sala, data, orario, durataMin, locandina = null, posti = null }) {
+        this.id = id;
+        this.titolo = titolo;
+        this.genere = genere || "Proiezione • Laser 4K";
+        this.sala = sala;
+        this.data = data;
+        this.orario = orario;
+        this.durataMin = Number(durataMin);
+        this.prezzoIntero = LISTINO_FISSO.INTERO;
+        this.prezzoRidotto = LISTINO_FISSO.RIDOTTO;
+        this.locandina = locandina || PosterGenerator.creaSvgDataUrl(titolo, sala, "space");
+        this.posti = posti
+          ? posti.map((p) => new Posto(p))
+          : Spettacolo.creaPiantaStandard();
+      }
+
+      static creaPiantaStandard() {
+        const file = ["A", "B", "C", "D", "E", "F", "G", "H"];
+        const lista = [];
+        for (const f of file) {
+          for (let n = 1; n <= 10; n++) {
+            lista.push(new Posto({ fila: f, numero: n }));
+          }
+        }
+        return lista;
+      }
+    }
+
+    class Biglietto {
+      constructor(dati) {
+        Object.assign(this, dati);
+        this.intestatario = (dati.intestatario || "Spettatore").trim() || "Spettatore";
+        this.stato = dati.stato || "VALIDO";
+        this.sigilloHash =
+          dati.sigilloHash ||
+          Biglietto.calcolaHashFNV1a(`${this.seriale}|${this.spettacoloId}|${this.fila}${this.posto}|${this.intestatario}`);
+      }
+
+      static calcolaHashFNV1a(str) {
+        let hash = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          hash ^= str.charCodeAt(i);
+          hash = Math.imul(hash, 0x01000193);
+        }
+        return (hash >>> 0).toString(16).toUpperCase().padStart(8, "0");
+      }
+
+      getSeriale() {
+        return this.seriale;
+      }
+
+      valida() {
+        if (this.stato === "ANNULLATO") {
+          throw new CineManagerError("TICKET_CANCELLED", `Biglietto ${this.seriale} ANNULLATO/RIMBORSATO. Accesso negato.`);
+        }
+        if (this.stato === "GIÀ UTILIZZATO") {
+          throw new CineManagerError("TICKET_ALREADY_USED", `Biglietto ${this.seriale} GIÀ UTILIZZATO il ${this.dataValidazione}.`);
+        }
+        this.stato = "GIÀ UTILIZZATO";
+        this.dataValidazione = new Date().toLocaleString("it-IT");
+        return true;
+      }
+
+      generaPayloadQR() {
+        return [
+          `THE SPACE CINEMA BEINASCO`,
+          `SERIALE: ${this.seriale}`,
+          `INTESTATARIO: ${this.intestatario}`,
+          `FILM: ${this.titoloFilm}`,
+          `SALA: ${this.sala}`,
+          `DATA/ORA: ${this.data} ${this.orario}`,
+          `POSTO: Fila ${this.fila} - N.${this.posto}`,
+          `TARIFFA: ${this.tariffa} (EUR ${Number(this.prezzo).toFixed(2)})`,
+          `STATO: ${this.stato}`,
+          `SIGILLO: ${this.sigilloHash}`
+        ].join("\n");
+      }
+
+      static wrapTitleLines(ctx, text, maxWidth, maxLines = 2) {
+        const words = String(text || "").trim().split(/\s+/);
+        const lines = [];
+        let current = "";
+
+        for (const word of words) {
+          const test = current ? `${current} ${word}` : word;
+          if (ctx.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            current = word;
+          }
+        }
+        if (current) lines.push(current);
+
+        if (lines.length > maxLines) {
+          const trimmed = lines.slice(0, maxLines);
+          let last = trimmed[maxLines - 1];
+          while (last.length > 3 && ctx.measureText(last + "…").width > maxWidth) {
+            last = last.slice(0, -1);
+          }
+          trimmed[maxLines - 1] = last + "…";
+          return trimmed;
+        }
+        return lines;
+      }
+
+      renderCanvasHD() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1600;
+        canvas.height = 840;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#060b19";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = this.stato === "ANNULLATO" ? "#e11d48" : "#0284c7";
+        ctx.fillRect(0, 0, 36, canvas.height);
+
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([14, 14]);
+        ctx.beginPath();
+        ctx.moveTo(1100, 40);
+        ctx.lineTo(1100, 800);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 23px sans-serif";
+        ctx.fillText("THE SPACE CINEMA BEINASCO • TITOLO DI ACCESSO FISCALE", 80, 74);
+
+        const hasPoster =
+          this.locandinaImg instanceof HTMLImageElement &&
+          this.locandinaImg.complete &&
+          this.locandinaImg.naturalWidth > 0;
+        if (hasPoster) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(920, 56, 130, 190, 12);
+          ctx.clip();
+          ctx.drawImage(this.locandinaImg, 920, 56, 130, 190);
+          ctx.restore();
+          ctx.strokeStyle = "#0284c7";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(920, 56, 130, 190, 12);
+          ctx.stroke();
+        }
+
+        const titleMaxW = hasPoster ? 810 : 960;
+        const isLongTitle = this.titoloFilm.length > 26;
+        const fontSize = isLongTitle ? 38 : 50;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `bold ${fontSize}px sans-serif`;
+
+        const titleLines = Biglietto.wrapTitleLines(ctx, this.titoloFilm, titleMaxW, 2);
+        if (titleLines.length === 1) {
+          ctx.fillText(titleLines[0], 80, 145);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "25px sans-serif";
+          ctx.fillText(`${this.sala}  •  Tariffa ${this.tariffa} (€ ${Number(this.prezzo).toFixed(2)})`, 80, 200);
+        } else {
+          ctx.fillText(titleLines[0], 80, 130);
+          ctx.fillText(titleLines[1], 80, 176);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "23px sans-serif";
+          ctx.fillText(`${this.sala}  •  Tariffa ${this.tariffa} (€ ${Number(this.prezzo).toFixed(2)})`, 80, 222);
+        }
+
+        const boxes = [
+          { label: "DATA", val: this.data, x: 80, w: 260 },
+          { label: "ORARIO", val: this.orario, x: 365, w: 210 },
+          { label: "FILA", val: this.fila, x: 600, w: 180 },
+          { label: "POSTO", val: String(this.posto).padStart(2, "0"), x: 805, w: 210 }
+        ];
+
+        boxes.forEach((b) => {
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(b.x, 268, b.w, 165);
+          ctx.strokeStyle = "#1e3a5f";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(b.x, 268, b.w, 165);
+
+          ctx.fillStyle = "#7dd3fc";
+          ctx.font = "bold 21px sans-serif";
+          ctx.fillText(b.label, b.x + 24, 314);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 48px monospace";
+          ctx.fillText(b.val, b.x + 24, 396);
+        });
+
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(80, 458, 935, 92);
+        ctx.strokeStyle = "#0284c7";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(80, 458, 935, 92);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 19px sans-serif";
+        ctx.fillText("INTESTATARIO TITOLO DI ACCESSO", 104, 492);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 30px sans-serif";
+        const safeHolder = this.intestatario.length > 38 ? this.intestatario.slice(0, 37) + "…" : this.intestatario;
+        ctx.fillText(safeHolder.toUpperCase(), 104, 532);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "bold 25px monospace";
+        ctx.fillText(`SERIALE: ${this.seriale}`, 80, 615);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "21px monospace";
+        ctx.fillText(`SIGILLO ANTIFRODE FNV-1a: ${this.sigilloHash}  |  STATO: ${this.stato}`, 80, 662);
+        ctx.fillText(`EMESSO IL: ${this.dataEmissione}`, 80, 704);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(1165, 140, 360, 360);
+
+        if (typeof window.qrcode === "function") {
+          const qr = window.qrcode(0, "M");
+          qr.addData(this.generaPayloadQR());
+          qr.make();
+          const count = qr.getModuleCount();
+          const tile = 320 / count;
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              ctx.fillStyle = qr.isDark(r, c) ? "#060b19" : "#ffffff";
+              ctx.fillRect(1185 + c * tile, 160 + r * tile, Math.ceil(tile), Math.ceil(tile));
+            }
+          }
+        }
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "bold 24px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(this.seriale, 1345, 550);
+        ctx.font = "20px sans-serif";
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillText("Inquadra al varco sala", 1345, 590);
+        ctx.textAlign = "left";
+
+        return canvas;
+      }
+    }
+
+    class ScheduleService {
+      static normalizzaOrario(input) {
+        const clean = String(input || "").trim();
+        if (!clean) return null;
+
+        // Accetta formati "HH:MM", "H:MM", "HH.MM" o 4 cifre "HHMM" (es. "1930" -> "19:30")
+        let match = clean.match(/^(\d{1,2})[:.\s](\d{2})$/);
+        if (!match && /^\d{4}$/.test(clean)) {
+          match = [clean, clean.slice(0, 2), clean.slice(2, 4)];
+        }
+        if (!match) return null;
+
+        const h = Number(match[1]);
+        const m = Number(match[2]);
+        if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+
+      static orarioInMinuti(hhmm) {
+        const [h, m] = hhmm.split(":").map(Number);
+        const minuti = h * 60 + m;
+        return h < 5 ? minuti + 1440 : minuti;
+      }
+
+      static formatMinuti(minutiTotali) {
+        const norm = ((minutiTotali % 1440) + 1440) % 1440;
+        const hh = String(Math.floor(norm / 60)).padStart(2, "0");
+        const mm = String(norm % 60).padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+
+      static verificaConflitto(spettacoliEsistenti, nuovo) {
+        const inizioNuovo = this.orarioInMinuti(nuovo.orario);
+        const fineNuovo = inizioNuovo + Number(nuovo.durataMin) + 10;
+
+        for (const s of spettacoliEsistenti) {
+          if (s.sala === nuovo.sala && s.data === nuovo.data) {
+            const inizioEs = this.orarioInMinuti(s.orario);
+            const fineEs = inizioEs + Number(s.durataMin) + 10;
+            if (inizioNuovo < fineEs && fineNuovo > inizioEs) {
+              throw new CineManagerError(
+                "SCHEDULE_CONFLICT",
+                `Conflitto reale in ${nuovo.sala}: "${s.titolo}" è già programmato dalle ${s.orario} alle ${this.formatMinuti(fineEs)} (inclusi 10 min di riordino).`
+              );
+            }
+          }
+        }
+      }
+    }
+
+    class CineManagerPOSController {
+      constructor(repository) {
+        this.repo = repository;
+        this.LOCK_DURATA_MS = 5 * 60 * 1000;
+        this.carrelloTariffe = {};
+        this.metodoPagamento = "POS / Carta";
+        this.intestatarioCorrente = "";
+
+        const salvato = this.repo.load();
+        if (salvato && Array.isArray(salvato.spettacoli) && salvato.spettacoli.length > 0) {
+          this.spettacoli = salvato.spettacoli.map((s) => new Spettacolo(s));
+          this.biglietti = (salvato.biglietti || []).map((b) => new Biglietto(b));
+          this.transazioni = salvato.transazioni || [];
+          this.progressivoBiglietti = salvato.progressivoBiglietti || this.biglietti.length + 1;
+        } else {
+          this.inizializzaProgrammazioneBeinasco();
+        }
+
+        this.spettacoloSelezionatoId = this.spettacoli[0]?.id || null;
+        this.pulisciLockScaduti();
+      }
+
+      setIntestatarioCorrente(nome) {
+        this.intestatarioCorrente = String(nome || "");
+      }
+
+      inizializzaProgrammazioneBeinasco() {
+        const oggi = new Date().toISOString().slice(0, 10);
+        this.biglietti = [];
+        this.transazioni = [];
+        this.progressivoBiglietti = 1;
+        this.carrelloTariffe = {};
+
+        const sp1 = new Spettacolo({
+          id: "SP-BEI-1",
+          titolo: "Dune: Parte Due — Laser 4K",
+          genere: "Sci-Fi / Epico • 166 min",
+          sala: "Sala 1 - Laser 4K",
+          data: oggi,
+          orario: "18:30",
+          durataMin: 166,
+          locandina: PosterGenerator.creaSvgDataUrl("DUNE: PARTE DUE", "SALA 1 • LASER 4K", "dune")
+        });
+
+        const sp2 = new Spettacolo({
+          id: "SP-BEI-2",
+          titolo: "Dune: Parte Due — Laser 4K",
+          genere: "Sci-Fi / Epico • 166 min",
+          sala: "Sala 1 - Laser 4K",
+          data: oggi,
+          orario: "21:45",
+          durataMin: 166,
+          locandina: PosterGenerator.creaSvgDataUrl("DUNE: PARTE DUE", "SALA 1 • LASER 4K", "dune")
+        });
+
+        const sp3 = new Spettacolo({
+          id: "SP-BEI-3",
+          titolo: "Oppenheimer — Dolby Atmos",
+          genere: "Storico / Drammatico • 180 min",
+          sala: "Sala 2 - Dolby Atmos",
+          data: oggi,
+          orario: "20:30",
+          durataMin: 180,
+          locandina: PosterGenerator.creaSvgDataUrl("OPPENHEIMER", "SALA 2 • DOLBY ATMOS", "oppenheimer")
+        });
+
+        const sp4 = new Spettacolo({
+          id: "SP-BEI-4",
+          titolo: "Inside Out 2",
+          genere: "Animazione / Family • 96 min",
+          sala: "Sala 3 - VIP Lounge",
+          data: oggi,
+          orario: "17:15",
+          durataMin: 96,
+          locandina: PosterGenerator.creaSvgDataUrl("INSIDE OUT 2", "SALA 3 • VIP LOUNGE", "inside")
+        });
+
+        ["D5", "D6", "E4", "E5", "E6", "E7"].forEach((code) => {
+          const p = sp1.posti.find((x) => x.codice === code);
+          if (p) p.stato = "VENDUTO";
+        });
+
+        this.spettacoli = [sp1, sp2, sp3, sp4];
+        this.spettacoloSelezionatoId = sp1.id;
+        this.salva();
+      }
+
+      salva() {
+        this.repo.save({
+          spettacoli: this.spettacoli,
+          biglietti: this.biglietti,
+          transazioni: this.transazioni,
+          progressivoBiglietti: this.progressivoBiglietti
+        });
+      }
+
+      aggiungiSpettacoliMultipli({ titolo, sala, orari, durataMin, locandina }) {
+        const oggi = new Date().toISOString().slice(0, 10);
+        const listaOrari = Array.from(
+          new Set(orari.map((o) => ScheduleService.normalizzaOrario(o)).filter(Boolean))
+        ).sort();
+
+        if (listaOrari.length === 0) {
+          throw new CineManagerError("MISSING_TIMES", "Inserisci almeno un orario valido in formato HH:MM (es. 16:40).");
+        }
+
+        const nuoviSpettacoli = [];
+        for (let i = 0; i < listaOrari.length; i++) {
+          const candidato = new Spettacolo({
+            id: `SP-${Date.now().toString().slice(-4)}-${i + 1}`,
+            titolo: titolo.trim(),
+            genere: `Proiezione • ${durataMin} min`,
+            sala,
+            data: oggi,
+            orario: listaOrari[i],
+            durataMin,
+            locandina
+          });
+          ScheduleService.verificaConflitto([...this.spettacoli, ...nuoviSpettacoli], candidato);
+          nuoviSpettacoli.push(candidato);
+        }
+
+        this.spettacoli.push(...nuoviSpettacoli);
+        this.spettacoloSelezionatoId = nuoviSpettacoli[0].id;
+        this.salva();
+        ui.renderTutto();
+        return nuoviSpettacoli;
+      }
+
+      aggiungiReplicaSpettacolo(spettacoloBaseId, sala, orari) {
+        const base = this.spettacoli.find((s) => s.id === spettacoloBaseId);
+        if (!base) {
+          throw new CineManagerError("NOT_FOUND", "Film di riferimento non trovato.");
+        }
+        return this.aggiungiSpettacoliMultipli({
+          titolo: base.titolo,
+          sala,
+          orari,
+          durataMin: base.durataMin,
+          locandina: base.locandina
+        });
+      }
+
+      rimuoviSpettacolo(spettacoloId) {
+        const idx = this.spettacoli.findIndex((s) => s.id === spettacoloId);
+        if (idx === -1) return;
+        const target = this.spettacoli[idx];
+        const haVenduti = target.posti.some((p) => p.stato === "VENDUTO");
+        if (haVenduti) {
+          throw new CineManagerError("HAS_SOLD_SEATS", "Impossibile eliminare: ci sono già biglietti venduti per questo orario. Rimborsali prima.");
+        }
+        this.spettacoli.splice(idx, 1);
+        if (this.spettacoloSelezionatoId === spettacoloId) {
+          this.spettacoloSelezionatoId = this.spettacoli[0]?.id || null;
+        }
+        this.salva();
+        ui.renderTutto();
+        ui.mostraToast(`Proiezione delle ${target.orario} (${target.sala}) rimossa.`, "info");
+      }
+
+      getSpettacoloCorrente() {
+        return this.spettacoli.find((s) => s.id === this.spettacoloSelezionatoId) || this.spettacoli[0] || null;
+      }
+
+      pulisciLockScaduti() {
+        const now = Date.now();
+        let modificato = false;
+        for (const s of this.spettacoli) {
+          for (const p of s.posti) {
+            if (p.isLockScaduto(now)) {
+              p.stato = "LIBERO";
+              p.lockScadenza = null;
+              delete this.carrelloTariffe[`${s.id}:${p.codice}`];
+              modificato = true;
+            }
+          }
+        }
+        if (modificato) this.salva();
+        return modificato;
+      }
+
+      togglePosto(codicePosto) {
+        const sp = this.getSpettacoloCorrente();
+        if (!sp) return;
+        const posto = sp.posti.find((p) => p.codice === codicePosto);
+        if (!posto) return;
+
+        if (posto.stato === "VENDUTO") {
+          const bigliettoCollegato = this.biglietti.find(
+            (b) => b.spettacoloId === sp.id && `${b.fila}${b.posto}` === codicePosto && b.stato !== "ANNULLATO"
+          );
+          if (!bigliettoCollegato) {
+            ui.mostraToast(`Posto ${codicePosto} pre-assegnato da sistema centrale.`, "info");
+            return;
+          }
+          ui.apriModaleRimborso(bigliettoCollegato.seriale);
+          return;
+        }
+
+        const key = `${sp.id}:${posto.codice}`;
+        if (posto.stato === "LIBERO") {
+          posto.stato = "LOCK";
+          posto.lockScadenza = Date.now() + this.LOCK_DURATA_MS;
+          this.carrelloTariffe[key] = "Intero";
+        } else if (posto.stato === "LOCK") {
+          posto.stato = "LIBERO";
+          posto.lockScadenza = null;
+          delete this.carrelloTariffe[key];
+        }
+
+        this.salva();
+        ui.renderTutto();
+      }
+
+      cambiaTariffaPosto(codicePosto, nuovaTariffa) {
+        const sp = this.getSpettacoloCorrente();
+        if (!sp) return;
+        this.carrelloTariffe[`${sp.id}:${codicePosto}`] = nuovaTariffa;
+        ui.renderCarrello();
+      }
+
+      sbloccaTuttiLock() {
+        const sp = this.getSpettacoloCorrente();
+        if (!sp) return;
+        let sbloccati = 0;
+        for (const p of sp.posti) {
+          if (p.stato === "LOCK") {
+            p.stato = "LIBERO";
+            p.lockScadenza = null;
+            delete this.carrelloTariffe[`${sp.id}:${p.codice}`];
+            sbloccati++;
+          }
+        }
+        this.salva();
+        ui.renderTutto();
+        if (sbloccati > 0) {
+          ui.mostraToast(`Liberati ${sbloccati} posti precedentemente in Lock POS.`, "info");
+        }
+      }
+
+      getPostiInLockCorrente() {
+        const sp = this.getSpettacoloCorrente();
+        if (!sp) return [];
+        return sp.posti.filter((p) => p.stato === "LOCK");
+      }
+
+      emettiBigliettiCarrello() {
+        const sp = this.getSpettacoloCorrente();
+        if (!sp) {
+          throw new CineManagerError("NO_SHOW", "Aggiungi prima uno spettacolo in cartellone.");
+        }
+        const postiLock = this.getPostiInLockCorrente();
+        if (postiLock.length === 0) {
+          throw new CineManagerError("EMPTY_CART", "Seleziona almeno una poltrona prima di emettere.");
+        }
+
+        const emessiOra = [];
+        let totaleIncassato = 0;
+        const intestatario = this.intestatarioCorrente.trim() || "Spettatore";
+
+        for (const posto of postiLock) {
+          const tariffa = this.carrelloTariffe[`${sp.id}:${posto.codice}`] || "Intero";
+          const prezzo = tariffa === "Ridotto" ? LISTINO_FISSO.RIDOTTO : LISTINO_FISSO.INTERO;
+          const seriale = `TCK-2026-${String(this.progressivoBiglietti++).padStart(5, "0")}`;
+
+          const biglietto = new Biglietto({
+            seriale,
+            spettacoloId: sp.id,
+            titoloFilm: sp.titolo,
+            sala: sp.sala,
+            data: sp.data,
+            orario: sp.orario,
+            fila: posto.fila,
+            posto: posto.numero,
+            tariffa,
+            prezzo,
+            intestatario,
+            locandina: sp.locandina,
+            metodoPagamento: this.metodoPagamento,
+            dataEmissione: new Date().toLocaleString("it-IT")
+          });
+
+          posto.stato = "VENDUTO";
+          posto.lockScadenza = null;
+          posto.bigliettoId = seriale;
+          delete this.carrelloTariffe[`${sp.id}:${posto.codice}`];
+
+          this.biglietti.push(biglietto);
+          emessiOra.push(biglietto);
+          totaleIncassato += prezzo;
+        }
+
+        this.transazioni.push({
+          id: `TRX-${Date.now()}`,
+          tipo: "VENDITA",
+          riferimento: emessiOra.map((b) => b.seriale).join(", "),
+          importo: totaleIncassato,
+          metodo: this.metodoPagamento,
+          causale: `Vendita ${emessiOra.length} biglietti (${intestatario}) - ${sp.titolo}`,
+          timestamp: new Date().toLocaleString("it-IT")
+        });
+
+        this.intestatarioCorrente = "";
+        const inputHolder = document.getElementById("input-intestatario");
+        if (inputHolder) inputHolder.value = "";
+
+        this.salva();
+        return emessiOra;
+      }
+
+      rimborsaBiglietto(serialeInput, causaleInput) {
+        const seriale = serialeInput.trim().toUpperCase();
+        const causale = causaleInput.trim();
+
+        if (!seriale) {
+          throw new CineManagerError("INVALID_SERIAL", "Inserisci il seriale del biglietto da rimborsare.");
+        }
+        if (causale.length < 4) {
+          throw new CineManagerError("INVALID_REASON", "Specifica una causale obbligatoria (almeno 4 caratteri).");
+        }
+
+        const biglietto = this.biglietti.find((b) => b.seriale.toUpperCase() === seriale);
+        if (!biglietto) {
+          throw new CineManagerError("NOT_FOUND", `Nessun biglietto trovato con seriale "${seriale}".`);
+        }
+        if (biglietto.stato === "ANNULLATO") {
+          throw new CineManagerError("ALREADY_REFUNDED", `Il biglietto ${seriale} risulta già rimborsato e annullato.`);
+        }
+        if (biglietto.stato === "GIÀ UTILIZZATO") {
+          throw new CineManagerError("ALREADY_USED", `Impossibile rimborsare: ${seriale} è già stato validato al varco.`);
+        }
+
+        biglietto.stato = "ANNULLATO";
+        biglietto.causaleAnnullamento = causale;
+        biglietto.dataAnnullamento = new Date().toLocaleString("it-IT");
+
+        const sp = this.spettacoli.find((s) => s.id === biglietto.spettacoloId);
+        if (sp) {
+          const posto = sp.posti.find((p) => p.fila === biglietto.fila && p.numero === Number(biglietto.posto));
+          if (posto) {
+            posto.stato = "LIBERO";
+            posto.lockScadenza = null;
+            posto.bigliettoId = null;
+          }
+        }
+
+        this.transazioni.push({
+          id: `STN-${Date.now()}`,
+          tipo: "RIMBORSO",
+          riferimento: biglietto.seriale,
+          importo: -Math.abs(Number(biglietto.prezzo)),
+          metodo: biglietto.metodoPagamento,
+          causale: `RIMBORSO (${biglietto.seriale}): ${causale}`,
+          timestamp: new Date().toLocaleString("it-IT")
+        });
+
+        this.salva();
+        ui.renderTutto();
+
+        return {
+          seriale: biglietto.seriale,
+          postoLiberato: `Fila ${biglietto.fila} - Posto ${biglietto.posto}`,
+          importo: Number(biglietto.prezzo).toFixed(2)
+        };
+      }
+
+      verificaBigliettoQR(input) {
+        const testo = input.trim().toUpperCase();
+        const matchSeriale = testo.match(/TCK-\d{4}-\d{5}/);
+        const serialeCercato = matchSeriale ? matchSeriale[0] : testo;
+
+        const biglietto = this.biglietti.find((b) => b.seriale.toUpperCase() === serialeCercato);
+        if (!biglietto) {
+          throw new CineManagerError("QR_INVALID", `Titolo "${serialeCercato}" inesistente o contraffatto.`);
+        }
+
+        biglietto.valida();
+        this.salva();
+        return biglietto;
+      }
+
+      calcolaReportZ() {
+        const perMetodo = { "POS / Carta": 0, Contanti: 0, Abbonamento: 0 };
+        let totaleVendite = 0;
+        let totaleRimborsi = 0;
+
+        for (const t of this.transazioni) {
+          const val = Number(t.importo);
+          if (val >= 0) totaleVendite += val;
+          else totaleRimborsi += Math.abs(val);
+
+          if (perMetodo[t.metodo] !== undefined) {
+            perMetodo[t.metodo] += val;
+          }
+        }
+
+        return {
+          totaleVendite,
+          totaleRimborsi,
+          saldoNetto: totaleVendite - totaleRimborsi,
+          perMetodo,
+          numeroBigliettiValidi: this.biglietti.filter((b) => b.stato !== "ANNULLATO").length,
+          numeroRimborsati: this.biglietti.filter((b) => b.stato === "ANNULLATO").length
+        };
+      }
+
+      esportaCSV() {
+        const righe = [
+          ["ID", "Tipo", "Riferimento", "Importo_EUR", "Metodo", "Causale", "DataOra"].join(";")
+        ];
+        for (const t of this.transazioni) {
+          righe.push([t.id, t.tipo, `"${t.riferimento}"`, t.importo.toFixed(2), t.metodo, `"${t.causale}"`, t.timestamp].join(";"));
+        }
+        this.downloadBlob(new Blob(["\uFEFF" + righe.join("\n")], { type: "text/csv;charset=utf-8;" }), "report_z_thespace_beinasco.csv");
+      }
+
+      esportaJSON() {
+        const payload = {
+          cinema: "The Space Cinema Beinasco (Le Fornaci)",
+          esportatoIl: new Date().toISOString(),
+          reportZ: this.calcolaReportZ(),
+          transazioni: this.transazioni,
+          biglietti: this.biglietti
+        };
+        this.downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), "report_z_thespace_beinasco.json");
+      }
+
+      downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    }
+
+    /**
+     * 6. LAYER UI & RENDERING
+     */
+    const ui = {
+      ultimiBigliettiEmessi: [],
+      locandinaUploadDataUrl: null,
+      orariInModale: [],
+
+      renderTutto() {
+        this.renderCartellone();
+        this.renderSalaEKPI();
+        this.renderCarrello();
+      },
+
+      renderCartellone() {
+        const container = document.getElementById("lista-spettacoli");
+        const correnteId = posController.spettacoloSelezionatoId;
+        if (posController.spettacoli.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-8 px-4 border border-dashed border-sky-500/25 rounded-xl space-y-2">
+              <p class="text-xs font-semibold text-slate-300">Nessun film in programmazione</p>
+              <p class="text-[11px] text-slate-500">Clicca su <strong class="text-sky-400">+ Film</strong> in alto oppure su <strong class="text-slate-300">Demo</strong>.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const gruppiMap = new Map();
+        for (const s of posController.spettacoli) {
+          const key = s.titolo.toLowerCase();
+          if (!gruppiMap.has(key)) {
+            gruppiMap.set(key, {
+              titolo: s.titolo,
+              locandina: s.locandina,
+              durataMin: s.durataMin,
+              proiezioni: []
+            });
+          }
+          gruppiMap.get(key).proiezioni.push(s);
+        }
+
+        container.innerHTML = Array.from(gruppiMap.values())
+          .map((gruppo) => {
+            gruppo.proiezioni.sort((a, b) => a.orario.localeCompare(b.orario));
+            const contieneAttivo = gruppo.proiezioni.some((p) => p.id === correnteId);
+            const primaProiezione = gruppo.proiezioni[0];
+
+            const pillsOrari = gruppo.proiezioni
+              .map((p) => {
+                const isSelected = p.id === correnteId;
+                const venduti = p.posti.filter((x) => x.stato === "VENDUTO").length;
+                const salaBreve = p.sala.split("-")[0].trim();
+                return `
+                  <div class="inline-flex items-stretch rounded-lg border overflow-hidden transition ${
+                    isSelected
+                      ? "bg-sky-500 border-sky-300 text-slate-950 shadow-md shadow-sky-500/25"
+                      : "bg-[#050a18] border-slate-700/80 text-slate-200 hover:border-sky-400"
+                  }">
+                    <button type="button" onclick="posController.spettacoloSelezionatoId='${p.id}'; ui.renderTutto();"
+                      class="px-2.5 py-1.5 text-left cursor-pointer">
+                      <div class="font-mono text-xs font-extrabold">${p.orario}</div>
+                      <div class="text-[10px] ${isSelected ? "text-slate-900 font-semibold" : "text-slate-400"}">${salaBreve} • ${venduti}/80</div>
+                    </button>
+                    <button type="button" onclick="ui.eliminaOrario('${p.id}')" title="Elimina questo orario"
+                      class="px-1.5 flex items-center justify-center text-[10px] border-l ${
+                        isSelected ? "border-slate-900/20 text-slate-900 hover:bg-sky-600" : "border-slate-800 text-slate-500 hover:text-rose-400 hover:bg-slate-900"
+                      } cursor-pointer">
+                      ✕
+                    </button>
+                  </div>
+                `;
+              })
+              .join("");
+
+            return `
+              <div class="p-3.5 rounded-xl border transition space-y-2.5 ${
+                contieneAttivo
+                  ? "bg-sky-500/12 border-sky-400/60 shadow-lg shadow-sky-950/50"
+                  : "bg-[#050a18]/80 border-slate-800/90"
+              }">
+                <div class="flex gap-3 items-start">
+                  <img src="${gruppo.locandina}" alt="${gruppo.titolo}"
+                    class="w-12 h-16 rounded-lg object-cover border border-sky-500/25 shrink-0 bg-slate-900" />
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-start justify-between gap-1.5">
+                      <div class="font-bold text-sm text-white leading-snug line-clamp-2">${gruppo.titolo}</div>
+                      <button type="button" onclick="ui.apriModaleAggiungiOrario('${primaProiezione.id}')"
+                        title="Aggiungi un altro orario o sala per questo film"
+                        class="shrink-0 px-2 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold cursor-pointer">
+                        + Orario
+                      </button>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-1">${gruppo.durataMin} min • Int. € 9,50 / Rid. € 7,00</div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-800/80">
+                  ${pillsOrari}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      },
+
+      renderSalaEKPI() {
+        const sp = posController.getSpettacoloCorrente();
+        const imgLocandina = document.getElementById("sala-locandina");
+
+        if (!sp) {
+          document.getElementById("kpi-liberi").textContent = "0";
+          document.getElementById("kpi-lock").textContent = "0";
+          document.getElementById("kpi-venduti").textContent = "0 (0%)";
+          document.getElementById("kpi-incasso").textContent = "€ 0,00";
+          document.getElementById("sala-titolo").textContent = "Nessuno spettacolo selezionato";
+          document.getElementById("sala-sottotitolo").textContent = "Aggiungi un film in cartellone per visualizzare la pianta sala";
+          imgLocandina.src = PosterGenerator.creaSvgDataUrl("NESSUN FILM", "THE SPACE BEINASCO", "space");
+          document.getElementById("griglia-posti").innerHTML = `
+            <div class="py-12 px-6 text-center text-xs text-slate-500 border border-dashed border-sky-500/20 rounded-xl">
+              Mappa sala non disponibile: crea prima uno spettacolo tramite <strong>+ Film</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        const liberi = sp.posti.filter((p) => p.stato === "LIBERO").length;
+        const inLock = sp.posti.filter((p) => p.stato === "LOCK").length;
+        const venduti = sp.posti.filter((p) => p.stato === "VENDUTO").length;
+        const perc = Math.round((venduti / sp.posti.length) * 100);
+
+        const incassoShow = posController.biglietti
+          .filter((b) => b.spettacoloId === sp.id && b.stato !== "ANNULLATO")
+          .reduce((acc, b) => acc + Number(b.prezzo), 0);
+
+        document.getElementById("kpi-liberi").textContent = liberi;
+        document.getElementById("kpi-lock").textContent = inLock;
+        document.getElementById("kpi-venduti").textContent = `${venduti} (${perc}%)`;
+        document.getElementById("kpi-incasso").textContent = `€ ${incassoShow.toFixed(2).replace(".", ",")}`;
+
+        document.getElementById("sala-titolo").textContent = `${sp.titolo} — ${sp.sala}`;
+        document.getElementById("sala-titolo").title = `${sp.titolo} — ${sp.sala}`;
+        document.getElementById("sala-sottotitolo").textContent = `The Space Beinasco • Proiezione ore ${sp.orario} • ${sp.genere}`;
+        imgLocandina.src = sp.locandina;
+
+        const griglia = document.getElementById("griglia-posti");
+        const file = ["A", "B", "C", "D", "E", "F", "G", "H"];
+        griglia.innerHTML = file
+          .map((fila) => {
+            const postiFila = sp.posti.filter((p) => p.fila === fila);
+            const buttons = postiFila
+              .map((p, idx) => {
+                const spacer = idx === 5 ? `<span class="w-2.5 inline-block"></span>` : "";
+                let cls = "bg-[#0a1329] border-sky-500/35 text-slate-200 hover:bg-sky-500/20 hover:border-sky-400";
+                let title = `Poltrona ${p.codice} - Libera`;
+                if (p.stato === "LOCK") {
+                  cls = "bg-amber-500 border-amber-300 text-slate-950 font-black shadow-md shadow-amber-500/30";
+                  title = `Poltrona ${p.codice} - In Lock POS (clic per liberare)`;
+                } else if (p.stato === "VENDUTO") {
+                  cls = "bg-rose-600/90 border-rose-400 text-white font-bold hover:bg-rose-500";
+                  title = `Poltrona ${p.codice} - Venduta (${p.bigliettoId || "Sistema"}) - Clic per rimborsare`;
+                }
+                return `${spacer}
+                  <button type="button" onclick="posController.togglePosto('${p.codice}')" title="${title}"
+                    class="poltrona-btn w-10 h-9 rounded-lg border text-xs flex items-center justify-center cursor-pointer ${cls}">
+                    ${p.codice}
+                  </button>
+                `;
+              })
+              .join("");
+
+            return `
+              <div class="flex items-center gap-2">
+                <span class="w-5 text-xs font-mono font-bold text-sky-400/70 text-right">${fila}</span>
+                <div class="flex gap-1.5 items-center">${buttons}</div>
+                <span class="w-5 text-xs font-mono font-bold text-sky-400/70 text-left">${fila}</span>
+              </div>
+            `;
+          })
+          .join("");
+      },
+
+      renderCarrello() {
+        const sp = posController.getSpettacoloCorrente();
+        const postiLock = posController.getPostiInLockCorrente();
+        const lista = document.getElementById("carrello-lista");
+        const btnEmetti = document.getElementById("btn-emetti");
+        const badgeTimer = document.getElementById("timer-lock-badge");
+
+        if (!sp || postiLock.length === 0) {
+          lista.innerHTML = `
+            <div class="text-center py-8 px-3 border border-dashed border-sky-500/20 rounded-xl text-xs text-slate-500">
+              ${sp ? "Nessuna poltrona selezionata.<br>Clicca sui posti nella mappa sala per bloccarli in cassa." : "Cartellone vuoto.<br>Inserisci uno spettacolo per iniziare le vendite."}
+            </div>
+          `;
+          document.getElementById("carrello-totale").textContent = "€ 0,00";
+          btnEmetti.disabled = true;
+          badgeTimer.classList.add("hidden");
+          return;
+        }
+
+        btnEmetti.disabled = false;
+        badgeTimer.classList.remove("hidden");
+
+        let totale = 0;
+        lista.innerHTML = postiLock
+          .map((p) => {
+            const key = `${sp.id}:${p.codice}`;
+            const tariffa = posController.carrelloTariffe[key] || "Intero";
+            const prezzo = tariffa === "Ridotto" ? LISTINO_FISSO.RIDOTTO : LISTINO_FISSO.INTERO;
+            totale += prezzo;
+
+            return `
+              <div class="bg-[#050a18] border border-sky-500/20 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-sm text-amber-400">Fila ${p.fila} • Posto ${p.numero}</span>
+                  <div class="text-xs text-slate-400">€ ${prezzo.toFixed(2).replace(".", ",")}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <select onchange="posController.cambiaTariffaPosto('${p.codice}', this.value)"
+                    class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white">
+                    <option value="Intero" ${tariffa === "Intero" ? "selected" : ""}>Intero (€${LISTINO_FISSO.INTERO.toFixed(2)})</option>
+                    <option value="Ridotto" ${tariffa === "Ridotto" ? "selected" : ""}>Ridotto (€${LISTINO_FISSO.RIDOTTO.toFixed(2)})</option>
+                  </select>
+                  <button type="button" onclick="posController.togglePosto('${p.codice}')" title="Rimuovi dal carrello"
+                    class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-slate-400 hover:text-rose-300 text-xs cursor-pointer">
+                    ✕
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        document.getElementById("carrello-totale").textContent = `€ ${totale.toFixed(2).replace(".", ",")}`;
+      },
+
+      selezionaMetodo(btn) {
+        posController.metodoPagamento = btn.dataset.metodo;
+        document.querySelectorAll(".metodo-btn").forEach((el) => {
+          el.className = "metodo-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-700 bg-[#050a18] text-slate-400 hover:text-white cursor-pointer";
+        });
+        btn.className = "metodo-btn py-2 px-2 rounded-lg text-xs font-bold border border-sky-400 bg-sky-500/25 text-white cursor-pointer";
+      },
+
+      async confermaVendita() {
+        try {
+          const biglietti = posController.emettiBigliettiCarrello();
+          this.ultimiBigliettiEmessi = biglietti;
+          this.renderTutto();
+          await this.mostraBigliettiEmessi(biglietti);
+          this.mostraToast(`Emessi ${biglietti.length} biglietti The Space Beinasco!`, "success");
+        } catch (err) {
+          this.mostraToast(err.message, "error");
+        }
+      },
+
+      caricaImmagine(src) {
+        return new Promise((resolve) => {
+          if (!src) return resolve(null);
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      },
+
+      async mostraBigliettiEmessi(biglietti) {
+        const area = document.getElementById("print-area");
+        const cards = await Promise.all(
+          biglietti.map(async (b, idx) => {
+            b.locandinaImg = await this.caricaImmagine(b.locandina);
+            const canvas = b.renderCanvasHD();
+            const dataUrl = canvas.toDataURL("image/png");
+            return `
+              <div class="bg-[#050a18] border border-sky-500/25 rounded-xl p-3 space-y-2.5">
+                <img src="${dataUrl}" alt="Biglietto ${b.seriale}" class="w-full rounded-lg border border-slate-800 shadow-lg" />
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="font-mono text-slate-400">${b.seriale} • Sigillo: ${b.sigilloHash}</span>
+                  <button type="button" onclick="ui.scaricaSingoloPng(${idx})"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold cursor-pointer">
+                    ⬇ Scarica PNG HD
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+        );
+        area.innerHTML = cards.join("");
+        this.apriModale("modal-biglietti");
+      },
+
+      async scaricaSingoloPng(idx) {
+        const b = this.ultimiBigliettiEmessi[idx];
+        if (!b) return;
+        if (!b.locandinaImg) {
+          b.locandinaImg = await this.caricaImmagine(b.locandina);
+        }
+        const canvas = b.renderCanvasHD();
+        canvas.toBlob((blob) => {
+          if (blob) posController.downloadBlob(blob, `${b.seriale}.png`);
+        }, "image/png");
+      },
+
+      scaricaTuttiPng() {
+        this.ultimiBigliettiEmessi.forEach((_, idx) => {
+          setTimeout(() => this.scaricaSingoloPng(idx), idx * 250);
+        });
+      },
+
+      apriModale(id) {
+        const m = document.getElementById(id);
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      },
+
+      chiudiModale(id) {
+        const m = document.getElementById(id);
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      },
+
+      apriModaleRimborso(serialePrecompilato = "") {
+        document.getElementById("form-rimborso").reset();
+        const fb = document.getElementById("rimborso-feedback");
+        fb.classList.add("hidden");
+        if (serialePrecompilato) {
+          document.getElementById("rimborso-seriale").value = serialePrecompilato;
+        }
+        this.apriModale("modal-rimborso");
+      },
+
+      gestisciRimborso(e) {
+        e.preventDefault();
+        const seriale = document.getElementById("rimborso-seriale").value;
+        const causale = document.getElementById("rimborso-causale").value;
+        const fb = document.getElementById("rimborso-feedback");
+
+        try {
+          const esito = posController.rimborsaBiglietto(seriale, causale);
+          fb.className = "rounded-lg p-3 text-sm font-medium bg-emerald-500/20 border border-emerald-500/40 text-emerald-300";
+          fb.innerHTML = `✅ Biglietto <strong>${esito.seriale}</strong> rimborsato (€ ${esito.importo}).<br>Poltrona <strong>${esito.postoLiberato}</strong> nuovamente libera in sala!`;
+          fb.classList.remove("hidden");
+          this.mostraToast(`Rimborso completato: posto ${esito.postoLiberato} liberato.`, "success");
+        } catch (err) {
+          fb.className = "rounded-lg p-3 text-sm font-medium bg-rose-500/20 border border-rose-500/40 text-rose-300";
+          fb.textContent = `⚠️ ${err.message}`;
+          fb.classList.remove("hidden");
+        }
+      },
+
+      apriModaleVerifica() {
+        document.getElementById("verifica-codice").value = "";
+        document.getElementById("verifica-feedback").classList.add("hidden");
+        this.apriModale("modal-verifica");
+      },
+
+      gestisciVerificaQR(e) {
+        e.preventDefault();
+        const codice = document.getElementById("verifica-codice").value;
+        const fb = document.getElementById("verifica-feedback");
+        try {
+          const b = posController.verificaBigliettoQR(codice);
+          fb.className = "rounded-lg p-3 text-sm font-medium bg-emerald-500/20 border border-emerald-500/40 text-emerald-300";
+          fb.innerHTML = `✅ <strong>ACCESSO CONSENTITO</strong><br>Intestatario: <strong>${b.intestatario}</strong><br>${b.titoloFilm} • ${b.sala}<br>Fila <strong>${b.fila}</strong> Posto <strong>${b.posto}</strong> (${b.seriale})`;
+          fb.classList.remove("hidden");
+        } catch (err) {
+          fb.className = "rounded-lg p-3 text-sm font-medium bg-rose-500/20 border border-rose-500/40 text-rose-300";
+          fb.textContent = `⛔ ${err.message}`;
+          fb.classList.remove("hidden");
+        }
+      },
+
+      apriModaleReportZ() {
+        const rep = posController.calcolaReportZ();
+        const cont = document.getElementById("reportz-contenuto");
+        cont.innerHTML = `
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-[#050a18] border border-slate-800 rounded-xl p-3">
+              <span class="text-xs text-slate-400 block">Incasso Lordo</span>
+              <span class="text-lg font-bold text-emerald-400">€ ${rep.totaleVendite.toFixed(2)}</span>
+            </div>
+            <div class="bg-[#050a18] border border-slate-800 rounded-xl p-3">
+              <span class="text-xs text-slate-400 block">Storni / Rimborsi</span>
+              <span class="text-lg font-bold text-amber-400">- € ${rep.totaleRimborsi.toFixed(2)}</span>
+            </div>
+            <div class="bg-[#050a18] border border-slate-800 rounded-xl p-3">
+              <span class="text-xs text-slate-400 block">Saldo Netto Cassa</span>
+              <span class="text-lg font-black text-white">€ ${rep.saldoNetto.toFixed(2)}</span>
+            </div>
+          </div>
+
+          <div class="bg-[#050a18] border border-slate-800 rounded-xl p-3.5 text-xs space-y-1.5">
+            <div class="font-bold text-sky-300 uppercase tracking-wider mb-2">Ripartizione Netta per Metodo</div>
+            <div class="flex justify-between"><span>💳 POS / Carta:</span><span class="font-mono font-bold">€ ${rep.perMetodo["POS / Carta"].toFixed(2)}</span></div>
+            <div class="flex justify-between"><span>💵 Contanti:</span><span class="font-mono font-bold">€ ${rep.perMetodo["Contanti"].toFixed(2)}</span></div>
+            <div class="flex justify-between"><span>🎟️ SpacePass / Abbonamento:</span><span class="font-mono font-bold">€ ${rep.perMetodo["Abbonamento"].toFixed(2)}</span></div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Registro Movimenti (${posController.transazioni.length})</div>
+            <div class="max-h-48 overflow-y-auto space-y-1.5">
+              ${
+                posController.transazioni.length === 0
+                  ? '<p class="text-xs text-slate-500">Nessun movimento registrato nel turno.</p>'
+                  : [...posController.transazioni]
+                      .reverse()
+                      .map(
+                        (t) => `
+                    <div class="bg-[#050a18] border border-slate-800 rounded-lg px-3 py-2 text-xs flex items-center justify-between gap-2">
+                      <div>
+                        <span class="font-bold ${t.tipo === "RIMBORSO" ? "text-amber-400" : "text-emerald-400"}">[${t.tipo}]</span>
+                        <span class="text-slate-300">${t.causale}</span>
+                        <div class="text-[11px] text-slate-500">${t.timestamp} • ${t.metodo}</div>
+                      </div>
+                      <span class="font-mono font-bold ${t.importo < 0 ? "text-amber-400" : "text-white"}">
+                        ${t.importo >= 0 ? "+" : ""}€ ${t.importo.toFixed(2)}
+                      </span>
+                    </div>
+                  `
+                      )
+                      .join("")
+              }
+            </div>
+          </div>
+        `;
+        this.apriModale("modal-reportz");
+      },
+
+      apriModaleNuovoSpettacolo() {
+        document.getElementById("spettacolo-feedback").classList.add("hidden");
+        document.getElementById("replica-spettacolo-id").value = "";
+        document.getElementById("modal-spettacolo-titolo").textContent = "Aggiungi Film in Cartellone";
+        document.getElementById("new-titolo").value = "";
+        document.getElementById("new-titolo").readOnly = false;
+        document.getElementById("new-durata").value = "135";
+        document.getElementById("new-durata").readOnly = false;
+        document.getElementById("new-orario-custom").value = "";
+        document.getElementById("new-orario-picker").value = "";
+        document.getElementById("sezione-locandina-form").classList.remove("hidden");
+        this.orariInModale = [];
+        this.renderOrariInModale();
+        this.aggiornaFasceOccupateSala();
+        this.resetLocandinaModale();
+        this.apriModale("modal-spettacolo");
+      },
+
+      ripristinaDemoBeinasco() {
+        posController.inizializzaProgrammazioneBeinasco();
+        this.renderTutto();
+        this.mostraToast("Programmazione The Space Cinema Beinasco ripristinata.", "info");
+      },
+
+      svuotaCartellone() {
+        const haVenduti = posController.biglietti.some((b) => b.stato !== "ANNULLATO");
+        if (haVenduti) {
+          this.mostraToast("Impossibile svuotare: ci sono biglietti già emessi da rimborsare prima.", "error");
+          return;
+        }
+        posController.spettacoli = [];
+        posController.spettacoloSelezionatoId = null;
+        posController.carrelloTariffe = {};
+        posController.salva();
+        this.renderTutto();
+        this.mostraToast("Cartellone svuotato completamente.", "info");
+      },
+
+      aggiornaFasceOccupateSala() {
+        const box = document.getElementById("fasce-occupate-box");
+        const sala = document.getElementById("new-sala").value;
+        const occupati = posController.spettacoli
+          .filter((s) => s.sala === sala)
+          .sort((a, b) => a.orario.localeCompare(b.orario));
+
+        if (occupati.length === 0) {
+          box.innerHTML = `<span class="text-emerald-400 font-semibold">✓ ${sala}:</span> completamente libera oggi.`;
+          return;
+        }
+
+        const elenco = occupati
+          .map((s) => {
+            const fineMin = ScheduleService.orarioInMinuti(s.orario) + Number(s.durataMin) + 10;
+            return `<span class="font-mono text-amber-300">${s.orario}–${ScheduleService.formatMinuti(fineMin)}</span> (${s.titolo})`;
+          })
+          .join(" • ");
+        box.innerHTML = `<span class="text-slate-300 font-semibold">Fasce già occupate in ${sala}:</span> ${elenco}`;
+      },
+
+      eliminaOrario(spettacoloId) {
+        try {
+          posController.rimuoviSpettacolo(spettacoloId);
+        } catch (err) {
+          this.mostraToast(err.message, "error");
+        }
+      },
+
+      apriModaleAggiungiOrario(spettacoloBaseId) {
+        const base = posController.spettacoli.find((s) => s.id === spettacoloBaseId);
+        if (!base) return;
+        document.getElementById("spettacolo-feedback").classList.add("hidden");
+        document.getElementById("replica-spettacolo-id").value = base.id;
+        document.getElementById("modal-spettacolo-titolo").textContent = `Aggiungi Orari — ${base.titolo}`;
+        document.getElementById("new-titolo").value = base.titolo;
+        document.getElementById("new-titolo").readOnly = true;
+        document.getElementById("new-sala").value = base.sala;
+        document.getElementById("new-durata").value = base.durataMin;
+        document.getElementById("new-durata").readOnly = true;
+        document.getElementById("new-orario-custom").value = "";
+        document.getElementById("new-orario-picker").value = "";
+        document.getElementById("sezione-locandina-form").classList.add("hidden");
+        this.orariInModale = [];
+        this.renderOrariInModale();
+        this.aggiornaFasceOccupateSala();
+        this.apriModale("modal-spettacolo");
+      },
+
+      formattaInputOrario(input) {
+        let v = input.value.replace(/[^\d:]/g, "");
+        if (/^\d{3,4}$/.test(v) && !v.includes(":")) {
+          v = v.slice(0, 2) + ":" + v.slice(2);
+        }
+        input.value = v.slice(0, 5);
+      },
+
+      aggiungiOrarioLista(orario) {
+        const norm = ScheduleService.normalizzaOrario(orario);
+        if (!norm) {
+          this.mostraToast("Formato orario non valido. Usa HH:MM (es. 16:40 oppure 21:05).", "error");
+          return false;
+        }
+        if (!this.orariInModale.includes(norm)) {
+          this.orariInModale.push(norm);
+          this.orariInModale.sort();
+          this.renderOrariInModale();
+        }
+        return true;
+      },
+
+      aggiungiOrarioDaInput() {
+        const input = document.getElementById("new-orario-custom");
+        const val = input.value;
+        if (!val.trim()) {
+          input.focus();
+          return;
+        }
+        if (this.aggiungiOrarioLista(val)) {
+          input.value = "";
+          document.getElementById("new-orario-picker").value = "";
+          input.focus();
+        }
+      },
+
+      rimuoviOrarioLista(orario) {
+        this.orariInModale = this.orariInModale.filter((o) => o !== orario);
+        this.renderOrariInModale();
+      },
+
+      renderOrariInModale() {
+        const box = document.getElementById("orari-selezionati-lista");
+        if (this.orariInModale.length === 0) {
+          box.innerHTML = `<span class="text-[11px] text-slate-500">Nessun orario aggiunto: scrivi l'orario (es. 16:40) e premi "+ Aggiungi" o Invio.</span>`;
+          return;
+        }
+        box.innerHTML = this.orariInModale
+          .map(
+            (o) => `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-200 font-mono text-xs font-bold">
+              ${o}
+              <button type="button" onclick="ui.rimuoviOrarioLista('${o}')" class="text-emerald-300 hover:text-white leading-none cursor-pointer">&times;</button>
+            </span>
+          `
+          )
+          .join("");
+      },
+
+      resetLocandinaModale() {
+        this.locandinaUploadDataUrl = null;
+        const fileInput = document.getElementById("new-locandina-file");
+        const urlInput = document.getElementById("new-locandina-url");
+        if (fileInput) fileInput.value = "";
+        if (urlInput) urlInput.value = "";
+        this.aggiornaAnteprimaLocandina();
+      },
+
+      aggiornaAnteprimaLocandina() {
+        const titolo = document.getElementById("new-titolo").value || "NUOVO FILM";
+        const sala = document.getElementById("new-sala").value || "THE SPACE BEINASCO";
+        const urlInput = document.getElementById("new-locandina-url").value.trim();
+        const preview = document.getElementById("preview-locandina");
+
+        if (this.locandinaUploadDataUrl) {
+          preview.src = this.locandinaUploadDataUrl;
+        } else if (urlInput) {
+          preview.src = urlInput;
+        } else {
+          preview.src = PosterGenerator.creaSvgDataUrl(titolo, sala, "space");
+        }
+      },
+
+      gestisciUploadLocandina(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 300;
+            canvas.height = 450;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, 300, 450);
+            this.locandinaUploadDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            document.getElementById("preview-locandina").src = this.locandinaUploadDataUrl;
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      gestisciNuovoSpettacolo(e) {
+        e.preventDefault();
+        const fb = document.getElementById("spettacolo-feedback");
+        const replicaId = document.getElementById("replica-spettacolo-id").value;
+        const inputOrarioCorrente = document.getElementById("new-orario-custom").value;
+
+        const orariFinali = [...this.orariInModale];
+        if (inputOrarioCorrente.trim()) {
+          const norm = ScheduleService.normalizzaOrario(inputOrarioCorrente);
+          if (!norm) {
+            fb.textContent = "⚠️ Orario personalizzato non valido: usa il formato HH:MM (es. 16:40).";
+            fb.classList.remove("hidden");
+            return;
+          }
+          if (!orariFinali.includes(norm)) orariFinali.push(norm);
+        }
+
+        try {
+          if (replicaId) {
+            const creati = posController.aggiungiReplicaSpettacolo(
+              replicaId,
+              document.getElementById("new-sala").value,
+              orariFinali
+            );
+            this.chiudiModale("modal-spettacolo");
+            this.mostraToast(`Aggiunti ${creati.length} nuovi orari in programmazione!`, "success");
+          } else {
+            const titolo = document.getElementById("new-titolo").value;
+            const sala = document.getElementById("new-sala").value;
+            const urlInput = document.getElementById("new-locandina-url").value.trim();
+            const locandina =
+              this.locandinaUploadDataUrl ||
+              urlInput ||
+              PosterGenerator.creaSvgDataUrl(titolo, sala, "space");
+
+            const creati = posController.aggiungiSpettacoliMultipli({
+              titolo,
+              sala,
+              orari: orariFinali,
+              durataMin: document.getElementById("new-durata").value,
+              locandina
+            });
+            this.chiudiModale("modal-spettacolo");
+            this.mostraToast(`Film salvato con ${creati.length} proiezione/i!`, "success");
+          }
+        } catch (err) {
+          fb.textContent = `⚠️ ${err.message}`;
+          fb.classList.remove("hidden");
+        }
+      },
+
+      scaricaSorgenteHtml() {
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll("head style").forEach((s) => {
+          if (s.id !== "thespace-beinasco-theme") s.remove();
+        });
+        const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+        posController.downloadBlob(new Blob([html], { type: "text/html;charset=utf-8;" }), "cinemanager_pro_thespace_beinasco.html");
+      },
+
+      mostraToast(messaggio, tipo = "info") {
+        const container = document.getElementById("toast-container");
+        const colori = {
+          success: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
+          error: "bg-rose-950/95 border-rose-500/50 text-rose-200",
+          info: "bg-[#081024]/95 border-sky-400/50 text-sky-100"
+        };
+        const el = document.createElement("div");
+        el.className = `px-4 py-3 rounded-xl border text-xs font-semibold shadow-xl transition pointer-events-auto ${colori[tipo] || colori.info}`;
+        el.textContent = messaggio;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+    };
+
+    const posController = new CineManagerPOSController(new LocalStorageRepository());
+    ui.renderTutto();
+
+    setInterval(() => {
+      document.getElementById("live-clock").textContent = new Date().toLocaleTimeString("it-IT");
+
+      if (posController.pulisciLockScaduti()) {
+        ui.renderTutto();
+        ui.mostraToast("Alcuni posti in Lock POS sono scaduti e tornati liberi.", "info");
+      }
+
+      const postiLock = posController.getPostiInLockCorrente();
+      if (postiLock.length > 0) {
+        const minScadenza = Math.min(...postiLock.map((p) => p.lockScadenza || Date.now()));
+        const secRimasti = Math.max(0, Math.floor((minScadenza - Date.now()) / 1000));
+        const mm = String(Math.floor(secRimasti / 60)).padStart(2, "0");
+        const ss = String(secRimasti % 60).padStart(2, "0");
+        document.getElementById("timer-lock-badge").textContent = `Lock ${mm}:${ss}`;
+      }
+    }, 1000);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F2") { e.preventDefault(); ui.apriModaleVerifica(); }
+      if (e.key === "F4") { e.preventDefault(); ui.apriModaleRimborso(); }
+      if (e.key === "F8") { e.preventDefault(); ui.apriModaleReportZ(); }
+      if (e.key === "Escape") {
+        ["modal-biglietti", "modal-rimborso", "modal-verifica", "modal-reportz", "modal-spettacolo"].forEach((id) =>
+          ui.chiudiModale(id)
+        );
+      }
+    });
+  </script>
+</body>
+</html>
+</html>
